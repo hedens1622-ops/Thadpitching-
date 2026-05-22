@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<meta name="theme-color" content="#0b1929"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Thad Young"/>
+<meta name="description" content="Book your pitching lesson with Thad Young"/>
+<link rel="manifest" href="/manifest.json"/>
+<link rel="apple-touch-icon" href="/icons/icon-192.png"/>
+<title>Thad Young Pitching</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow-x:hidden}
+body{font-family:'Helvetica Neue',Arial,sans-serif;background:#0b1929;color:#fff;min-height:100vh;padding-bottom:80px}
+input,textarea,select,button{font-family:inherit}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+
+/* NAV */
+.nav{background:rgba(11,25,41,0.97);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,0.07);padding:0 1rem;display:flex;align-items:center;justify-content:space-between;height:56px;position:sticky;top:0;z-index:100}
+.nav-brand{font-weight:800;font-size:16px;letter-spacing:-0.5px;white-space:nowrap}
+.nav-brand span{color:#4e9af1}
+.admin-badge{font-size:11px;background:rgba(255,200,50,0.12);color:#ffc832;border:1px solid rgba(255,200,50,0.25);padding:3px 10px;border-radius:20px;white-space:nowrap}
+
+/* BOTTOM TAB BAR */
+.tab-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(11,25,41,0.97);backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,0.07);display:flex;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.tab-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px;background:none;border:none;color:rgba(255,255,255,0.35);cursor:pointer;font-size:10px;font-weight:600;letter-spacing:0.3px;transition:color 0.15s;gap:4px}
+.tab-btn.active{color:#4e9af1}
+.tab-icon{font-size:20px;line-height:1}
+
+/* PAGES */
+.page{display:none;padding:1.25rem 1rem;max-width:680px;margin:0 auto}
+.page.active{display:block}
+
+/* TYPOGRAPHY */
+.page-title{font-size:22px;font-weight:800;letter-spacing:-0.5px;margin-bottom:4px}
+.page-sub{font-size:13px;color:rgba(255,255,255,0.4);margin-bottom:1.25rem}
+.stitle{font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:600;margin-bottom:10px}
+
+/* CARD */
+.card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:1.25rem;margin-bottom:12px}
+
+/* CALENDAR */
+.cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.cal-nav{background:transparent;border:1px solid rgba(255,255,255,0.15);color:#fff;border-radius:7px;padding:6px 16px;cursor:pointer;font-size:18px;line-height:1}
+.cal-month{font-weight:700;font-size:15px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal-dow{font-size:10px;color:rgba(255,255,255,0.3);padding:4px 0;font-weight:600;letter-spacing:0.5px}
+.cal-day{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;font-size:13px;cursor:pointer;border:1px solid transparent;transition:all 0.15s;position:relative;user-select:none;min-height:36px}
+.cal-day:active:not(.off):not(.past){transform:scale(0.92)}
+.cal-day.selected{background:#2563eb;font-weight:700;border-color:#4e9af1}
+.cal-day.off{color:rgba(255,255,255,0.15);cursor:default}
+.cal-day.past{color:rgba(255,255,255,0.2);cursor:default}
+.cal-day.today-marker:not(.selected){border-color:rgba(78,154,241,0.4)}
+.cal-dots{position:absolute;bottom:2px;display:flex;gap:2px;justify-content:center}
+.cal-dot{width:3px;height:3px;border-radius:50%;flex-shrink:0}
+.cal-legend{display:flex;gap:12px;margin-top:10px;font-size:11px;color:rgba(255,255,255,0.3);flex-wrap:wrap}
+.cal-legend span{display:flex;align-items:center;gap:5px}
+.leg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+
+/* SLOTS */
+.slots-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(min-width:400px){.slots-grid{grid-template-columns:repeat(3,1fr)}}
+.slot{padding:0.7rem 0.4rem;border-radius:10px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.05);transition:all 0.15s;user-select:none}
+.slot:active:not(.slot-full){transform:scale(0.95)}
+.slot.slot-selected{background:#2563eb;border-color:#4e9af1}
+.slot.slot-full{opacity:0.4;cursor:default}
+.slot-time{font-size:13px;font-weight:600}
+.slot-open{font-size:10px;margin-top:3px;color:rgba(255,255,255,0.45)}
+.slot-selected .slot-open{color:rgba(255,255,255,0.8)}
+.slot-bar-track{height:2px;border-radius:2px;background:rgba(255,255,255,0.08);margin-top:5px;overflow:hidden}
+.slot-bar-fill{height:100%;border-radius:2px;transition:width 0.3s}
+
+/* FORM */
+.form-group{margin-bottom:12px}
+.form-label{display:block;font-size:12px;color:rgba(255,255,255,0.45);margin-bottom:5px}
+.form-input{width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:0.65rem 0.8rem;color:#fff;font-size:15px}
+.form-input:focus{outline:none;border-color:#4e9af1;background:rgba(78,154,241,0.08)}
+textarea.form-input{resize:vertical;min-height:80px}
+
+/* BUTTONS */
+.btn{padding:0.8rem 1.5rem;border-radius:10px;border:none;font-weight:700;font-size:15px;cursor:pointer;transition:all 0.2s;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn:active{transform:scale(0.97)}
+.btn-primary{background:#2563eb;color:#fff}
+.btn-primary:disabled{background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.25);cursor:default;transform:none}
+.btn-ghost{background:transparent;border:1px solid rgba(255,255,255,0.2);color:#fff}
+.btn-soft{background:rgba(78,154,241,0.12);border:1px solid rgba(78,154,241,0.2);color:#7ab8f5;padding:6px 14px;border-radius:7px;font-size:12px;cursor:pointer;font-family:inherit;font-weight:600}
+.btn-full{width:100%}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+
+/* CONFIRM */
+.confirm-box{background:rgba(34,197,94,0.08);border:1px solid rgba(34,197,94,0.3);border-radius:16px;padding:1.75rem;text-align:center}
+.confirm-check{font-size:40px;margin-bottom:10px}
+.confirm-title{font-weight:800;font-size:22px;margin-bottom:6px}
+.confirm-sub{color:rgba(255,255,255,0.55);font-size:14px;margin-bottom:4px}
+.confirm-name{color:rgba(255,255,255,0.35);font-size:13px;margin-bottom:1.5rem}
+
+/* ROSTER */
+.roster-slot{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:0.8rem 1rem;margin-bottom:8px}
+.roster-slot.rs-full{border-color:rgba(224,82,82,0.2)}
+.roster-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.roster-time{font-weight:700;font-size:14px}
+.roster-badge{font-size:11px;padding:2px 10px;border-radius:20px;background:rgba(255,255,255,0.07);color:rgba(255,255,255,0.4)}
+.roster-badge.full{background:rgba(224,82,82,0.12);color:#e05252}
+.roster-names{display:flex;flex-wrap:wrap;gap:6px}
+.name-chip{background:rgba(78,154,241,0.15);border:1px solid rgba(78,154,241,0.2);border-radius:20px;padding:3px 12px;font-size:13px;color:#7ab8f5}
+.name-chip-phone{font-size:10px;color:rgba(120,184,245,0.6);margin-left:2px}
+.roster-empty{font-size:12px;color:rgba(255,255,255,0.2)}
+.roster-total{background:rgba(255,255,255,0.03);border-radius:8px;padding:0.65rem 1rem;display:flex;justify-content:space-between;font-size:13px;color:rgba(255,255,255,0.4);margin-top:4px}
+.roster-total strong{color:#fff}
+
+/* MY LESSONS */
+.lesson-card{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:1rem 1.1rem;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.lesson-left{}
+.lesson-date{font-weight:700;font-size:15px}
+.lesson-time{font-size:13px;color:rgba(255,255,255,0.5);margin-top:2px}
+.lesson-status{font-size:11px;padding:3px 10px;border-radius:20px;background:rgba(34,197,94,0.12);color:#4ade80;border:1px solid rgba(34,197,94,0.2);white-space:nowrap}
+.no-items{text-align:center;padding:3rem 1rem;color:rgba(255,255,255,0.3);font-size:14px;line-height:1.6}
+
+/* MESSAGES */
+.msg-card{background:rgba(255,200,50,0.04);border:1px solid rgba(255,200,50,0.12);border-radius:12px;padding:1rem 1.1rem;margin-bottom:10px}
+.msg-meta{font-size:11px;color:rgba(255,200,50,0.5);margin-bottom:6px;display:flex;justify-content:space-between}
+.msg-body{font-size:14px;color:rgba(255,255,255,0.85);line-height:1.5}
+.msg-target{background:rgba(255,200,50,0.1);color:#ffc832;padding:2px 8px;border-radius:10px;font-size:10px;font-weight:600}
+
+/* STATS */
+.stat-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1.25rem}
+.stat{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:0.9rem 0.5rem;text-align:center}
+.stat-n{font-size:26px;font-weight:800;color:#4e9af1}
+.stat-l{font-size:10px;color:rgba(255,255,255,0.35);margin-top:2px;letter-spacing:0.5px}
+
+/* ADMIN SELECT */
+.select-input{width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:0.65rem 0.8rem;color:#fff;font-size:14px;font-family:inherit}
+
+.divider{border:none;border-top:1px solid rgba(255,255,255,0.07);margin:1.25rem 0}
+
+/* LOADING */
+.loading{display:flex;align-items:center;justify-content:center;padding:2rem;gap:10px;color:rgba(255,255,255,0.4);font-size:14px}
+.spinner{width:18px;height:18px;border:2px solid rgba(255,255,255,0.1);border-top-color:#4e9af1;border-radius:50%;animation:spin 0.7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(20px);background:#1a3a5c;border:1px solid rgba(78,154,241,0.35);color:#fff;padding:10px 20px;border-radius:10px;font-size:14px;font-weight:500;transition:all 0.3s;z-index:999;opacity:0;pointer-events:none;white-space:nowrap;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* INSTALL BANNER */
+.install-banner{background:linear-gradient(135deg,#1a3a5c,#0f2640);border:1px solid rgba(78,154,241,0.25);border-radius:12px;padding:1rem 1.1rem;margin-bottom:12px;display:flex;align-items:center;gap:12px}
+.install-icon{font-size:28px;flex-shrink:0}
+.install-text{flex:1;font-size:13px;color:rgba(255,255,255,0.7);line-height:1.4}
+.install-text strong{color:#fff;display:block;margin-bottom:2px}
+.install-close{background:none;border:none;color:rgba(255,255,255,0.3);font-size:18px;cursor:pointer;padding:4px;flex-shrink:0}
+
+/* PWA standalone hide install */
+@media all and (display-mode:standalone){.install-banner{display:none!important}}
+
+.tag{font-size:11px;padding:2px 10px;border-radius:20px;font-weight:600;display:inline-block;margin-bottom:8px}
+.tag-gold{background:rgba(255,200,50,0.12);color:#ffc832;border:1px solid rgba(255,200,50,0.2)}
+</style>
+</head>
+<body>
+
+<nav class="nav" role="navigation">
+  <div class="nav-brand">Thad Young <span>Pitching</span></div>
+  <div id="adminBadge" class="admin-badge" style="display:none">⚾ Coach</div>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- ═══════════════ BOOK PAGE ═══════════════ -->
+<main class="page active" id="page-book" role="main">
+  <h1 class="sr-only">Book a pitching lesson with Thad Young</h1>
+
+  <!-- Install banner (shows on mobile if not installed) -->
+  <div class="install-banner" id="installBanner" style="display:none">
+    <div class="install-icon">⚾</div>
+    <div class="install-text">
+      <strong>Add to your home screen</strong>
+      Tap the share button then "Add to Home Screen" for quick access
+    </div>
+    <button class="install-close" onclick="document.getElementById('installBanner').style.display='none'" aria-label="Dismiss">×</button>
+  </div>
+
+  <div class="page-title">Book a lesson</div>
+  <div class="page-sub">Mon–Sat · 10 AM–7 PM · 4 spots per slot</div>
+
+  <div class="card">
+    <div class="cal-header">
+      <button class="cal-nav" onclick="prevMonth()" aria-label="Previous month">‹</button>
+      <span class="cal-month" id="calTitle"></span>
+      <button class="cal-nav" onclick="nextMonth()" aria-label="Next month">›</button>
+    </div>
+    <div class="cal-grid" id="calGrid" role="grid" aria-label="Calendar"></div>
+    <div class="cal-legend">
+      <span><span class="leg-dot" style="background:#4e9af1"></span>Bookings</span>
+      <span><span class="leg-dot" style="background:#e05252"></span>Full</span>
+      <span><span class="leg-dot" style="background:rgba(255,255,255,0.15)"></span>Sunday off</span>
+    </div>
+  </div>
+
+  <div id="slotsSection" style="display:none">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <div class="stitle" id="slotsDayLabel" style="margin:0"></div>
+        <button class="btn-soft" onclick="viewDayRoster(calYear,calMonth,selDay)">View roster</button>
+      </div>
+      <div class="slots-grid" id="slotsGrid"></div>
+    </div>
+  </div>
+
+  <div id="formSection" style="display:none">
+    <div class="card">
+      <div class="stitle">Your info</div>
+      <div class="form-group">
+        <label class="form-label" for="fName">Full name *</label>
+        <input class="form-input" id="fName" placeholder="First and last name" autocomplete="name"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fPhone">Phone number *</label>
+        <input class="form-input" id="fPhone" placeholder="(555) 000-0000" type="tel" autocomplete="tel"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="fEmail">Email (optional)</label>
+        <input class="form-input" id="fEmail" placeholder="you@email.com" type="email" autocomplete="email"/>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="confirmBooking()" id="bookBtn">Reserve my spot</button>
+    </div>
+  </div>
+
+  <div id="confirmedSection" style="display:none">
+    <div class="confirm-box">
+      <div class="confirm-check">✓</div>
+      <div class="confirm-title">You're in!</div>
+      <div class="confirm-sub" id="confirmDateLine"></div>
+      <div class="confirm-name" id="confirmNameLine"></div>
+      <div class="btn-row" style="justify-content:center">
+        <button class="btn btn-ghost" onclick="bookAnother()">Add another person</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ═══════════════ MY LESSONS PAGE ═══════════════ -->
+<div class="page" id="page-lessons">
+  <h2 class="page-title">My Lessons</h2>
+  <div class="page-sub">Enter your name or phone to find your bookings</div>
+  <div class="card">
+    <div class="form-group" style="margin-bottom:0">
+      <input class="form-input" id="lookupInput" placeholder="Name or phone number" oninput="lookupBookings()" autocomplete="off"/>
+    </div>
+  </div>
+  <div id="lookupResults"></div>
+</div>
+
+<!-- ═══════════════ MESSAGES PAGE ═══════════════ -->
+<div class="page" id="page-messages">
+  <h2 class="page-title">Messages</h2>
+  <div class="page-sub">Announcements from Coach Thad</div>
+  <div id="messagesList"><div class="loading"><div class="spinner"></div>Loading...</div></div>
+</div>
+
+<!-- ═══════════════ ADMIN PAGE ═══════════════ -->
+<div class="page" id="page-admin">
+
+  <!-- Login -->
+  <div id="adminLogin">
+    <div class="tag tag-gold">Admin</div>
+    <h2 class="page-title">Coach Dashboard</h2>
+    <div class="page-sub">Sign in to manage bookings</div>
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label" for="adminPass">Password</label>
+        <input class="form-input" id="adminPass" type="password" placeholder="Enter password" onkeydown="if(event.key==='Enter')doAdminLogin()"/>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="doAdminLogin()">Sign in</button>
+    </div>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="adminDash" style="display:none">
+    <div class="tag tag-gold">Admin</div>
+    <h2 class="page-title">Coach Dashboard</h2>
+
+    <div class="stat-row" id="statsRow"></div>
+
+    <hr class="divider"/>
+    <div class="stitle">Browse a day</div>
+    <div class="card">
+      <div class="cal-header">
+        <button class="cal-nav" onclick="prevMonthAdmin()" aria-label="Previous">‹</button>
+        <span class="cal-month" id="calTitleAdmin"></span>
+        <button class="cal-nav" onclick="nextMonthAdmin()" aria-label="Next">›</button>
+      </div>
+      <div class="cal-grid" id="calGridAdmin"></div>
+    </div>
+
+    <div id="adminRosterSection" style="display:none">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div class="stitle" id="adminRosterLabel" style="margin:0"></div>
+          <button class="btn-soft" onclick="document.getElementById('adminRosterSection').style.display='none'">Close</button>
+        </div>
+        <div id="adminRosterBody"></div>
+      </div>
+    </div>
+
+    <hr class="divider"/>
+    <div class="stitle">Message players</div>
+    <div class="card">
+      <div class="form-group">
+        <label class="form-label">Send to</label>
+        <select class="select-input" id="msgTarget">
+          <option value="all">Everyone</option>
+          <option value="today">Today's players</option>
+          <option value="tomorrow">Tomorrow's players</option>
+          <option value="week">This week's players</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="msgBody">Message</label>
+        <textarea class="form-input" id="msgBody" placeholder="Type your message..."></textarea>
+      </div>
+      <button class="btn btn-primary btn-full" onclick="sendMessage()">Post message</button>
+    </div>
+
+    <hr class="divider"/>
+    <div class="stitle">All upcoming bookings</div>
+    <div id="allBookingsList"></div>
+
+    <hr class="divider"/>
+    <button class="btn btn-ghost" onclick="doAdminLogout()" style="margin-bottom:1rem">Sign out</button>
+  </div>
+</div>
+
+<!-- BOTTOM TAB BAR -->
+<nav class="tab-bar" role="navigation" aria-label="Main navigation">
+  <button class="tab-btn active" onclick="showPage('book',this)" aria-label="Book">
+    <span class="tab-icon">📅</span>Book
+  </button>
+  <button class="tab-btn" onclick="showPage('lessons',this)" aria-label="My Lessons">
+    <span class="tab-icon">🎯</span>My Lessons
+  </button>
+  <button class="tab-btn" onclick="showPage('messages',this)" aria-label="Messages">
+    <span class="tab-icon">💬</span>Messages
+  </button>
+  <button class="tab-btn" onclick="showPage('admin',this)" aria-label="Admin">
+    <span class="tab-icon">⚙️</span>Admin
+  </button>
+</nav>
+
+<!-- ═══════════════ SUPABASE + APP SCRIPT ═══════════════ -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script>
+// ─── SUPABASE CONFIG ─────────────────────────────────────────────────────────
+// REPLACE THESE TWO VALUES with your own from Supabase dashboard
+const SUPABASE_URL = 'https://aazlvfmhwyajpbhlckoo.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_018MjDX6f5FTwqs9IfCtwQ_es57QFR0';
+
+const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ─── CONSTANTS ────────────────────────────────────────────────────────────────
+const ADMIN_PW   = 'thad2024';   // ← CHANGE THIS to a real password
+const MAX_SLOTS  = 4;
+const TIME_SLOTS = ['10:00 AM','11:00 AM','12:00 PM','1:00 PM','2:00 PM','3:00 PM','4:00 PM','5:00 PM','6:00 PM'];
+const MONTHS     = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS       = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+const today = new Date();
+let calYear=today.getFullYear(), calMonth=today.getMonth();
+let adminYear=today.getFullYear(), adminMonth=today.getMonth();
+let selDay=null, selSlot=null;
+let isAdmin=false;
+// Local cache: key -> array of bookings
+let cache={};
+
+// ─── UTILS ────────────────────────────────────────────────────────────────────
+function daysInMonth(y,m){return new Date(y,m+1,0).getDate();}
+function firstDayOf(y,m){return new Date(y,m,1).getDay();}
+function isSun(y,m,d){return new Date(y,m,d).getDay()===0;}
+function isPast(y,m,d){
+  const t=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+  return new Date(y,m,d)<t;
+}
+function isToday(y,m,d){
+  return y===today.getFullYear()&&m===today.getMonth()&&d===today.getDate();
+}
+function slotKey(y,m,d,i){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}-${i}`;}
+function dateLabel(y,m,d){return `${MONTHS[m]} ${d}, ${y}`;}
+function dayName(y,m,d){return DAYS[new Date(y,m,d).getDay()];}
+function fmtDate(y,m,d){return `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;}
+
+// ─── DATA LAYER ───────────────────────────────────────────────────────────────
+async function fetchMonth(y,m){
+  const start=fmtDate(y,m,1);
+  const end=fmtDate(y,m,daysInMonth(y,m));
+  const {data,error}=await supabase.from('bookings').select('*').gte('date',start).lte('date',end);
+  if(error){console.error(error);return;}
+  // rebuild cache for this month
+  for(let d=1;d<=daysInMonth(y,m);d++){
+    for(let i=0;i<TIME_SLOTS.length;i++){
+      cache[slotKey(y,m,d,i)]=[];
+    }
+  }
+  (data||[]).forEach(row=>{
+    const k=`${row.date}-${row.slot_index}`;
+    const [ry,rm,rd]=row.date.split('-').map(Number);
+    const sk=slotKey(ry,rm-1,rd,row.slot_index);
+    if(!cache[sk]) cache[sk]=[];
+    cache[sk].push(row);
+  });
+}
+
+function cacheGet(y,m,d,i){return cache[slotKey(y,m,d,i)]||[];}
+function cacheCount(y,m,d,i){return cacheGet(y,m,d,i).length;}
+function cacheFull(y,m,d,i){return cacheCount(y,m,d,i)>=MAX_SLOTS;}
+function dayHasAny(y,m,d){return TIME_SLOTS.some((_,i)=>cacheCount(y,m,d,i)>0);}
+function dayAllFull(y,m,d){return TIME_SLOTS.every((_,i)=>cacheFull(y,m,d,i));}
+
+async function addBooking(y,m,d,slotIdx,name,phone,email){
+  const date=fmtDate(y,m,d);
+  const {data,error}=await supabase.from('bookings').insert([{date,slot_index:slotIdx,name,phone,email:email||null}]).select();
+  if(error){console.error(error);return false;}
+  const sk=slotKey(y,m,d,slotIdx);
+  if(!cache[sk]) cache[sk]=[];
+  cache[sk].push(data[0]);
+  return true;
+}
+
+async function fetchAllUpcoming(){
+  const start=fmtDate(today.getFullYear(),today.getMonth(),today.getDate());
+  const {data,error}=await supabase.from('bookings').select('*').gte('date',start).order('date').order('slot_index');
+  if(error){console.error(error);return[];}
+  return data||[];
+}
+
+async function fetchMessages(){
+  const {data,error}=await supabase.from('messages').select('*').order('created_at',{ascending:false});
+  if(error){console.error(error);return[];}
+  return data||[];
+}
+
+async function postMessage(target,body){
+  const {error}=await supabase.from('messages').insert([{target,body}]);
+  return !error;
+}
+
+// ─── PAGE SWITCHING ───────────────────────────────────────────────────────────
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+  if(id==='messages') loadMessages();
+  if(id==='admin'&&isAdmin) renderAdminDash();
+  window.scrollTo(0,0);
+}
+
+// ─── CALENDAR ─────────────────────────────────────────────────────────────────
+function renderCal(y,m,gridId,titleId,clickFn){
+  document.getElementById(titleId).textContent=`${MONTHS[m]} ${y}`;
+  const g=document.getElementById(gridId);
+  const dows=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  let h=dows.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  h+=Array(firstDayOf(y,m)).fill('<div></div>').join('');
+  for(let d=1;d<=daysInMonth(y,m);d++){
+    const sun=isSun(y,m,d),past=isPast(y,m,d),tod=isToday(y,m,d);
+    let cls='cal-day';
+    if(sun) cls+=' off';
+    else if(past) cls+=' past';
+    if(tod) cls+=' today-marker';
+    let dots='';
+    if(!sun&&dayHasAny(y,m,d)){
+      dots='<span class="cal-dots">';
+      TIME_SLOTS.forEach((_,i)=>{
+        const c=cacheCount(y,m,d,i);
+        if(c>0) dots+=`<span class="cal-dot" style="background:${cacheFull(y,m,d,i)?'#e05252':'#4e9af1'}"></span>`;
+      });
+      dots+='</span>';
+    }
+    const inner=sun?`${d}<span style="font-size:8px;color:rgba(255,255,255,0.15);display:block;line-height:1.2">off</span>`:d;
+    const click=(!sun&&!past)?`onclick="${clickFn}(${d})"`:''
+    h+=`<div class="${cls}" ${click} role="gridcell" aria-label="${MONTHS[m]} ${d}">${inner}${dots}</div>`;
+  }
+  g.innerHTML=h;
+}
+
+// ─── BOOK FLOW ────────────────────────────────────────────────────────────────
+function resetBook(){
+  ['slotsSection','formSection','confirmedSection'].forEach(id=>document.getElementById(id).style.display='none');
+}
+
+async function pickDay(d){
+  selDay=d; selSlot=null;
+  resetBook();
+  document.getElementById('slotsSection').style.display='block';
+  document.getElementById('slotsDayLabel').textContent=`${dayName(calYear,calMonth,d)}, ${MONTHS[calMonth]} ${d}`;
+  renderSlots();
+}
+
+function renderSlots(){
+  const g=document.getElementById('slotsGrid');
+  let h='';
+  TIME_SLOTS.forEach((t,i)=>{
+    const c=cacheCount(calYear,calMonth,selDay,i);
+    const open=MAX_SLOTS-c,full=open===0,sel=selSlot===i;
+    const pct=Math.round((c/MAX_SLOTS)*100);
+    const barColor=full?'#e05252':sel?'#fff':'#2563eb';
+    h+=`<div class="slot${full?' slot-full':''}${sel?' slot-selected':''}" ${!full?`onclick="pickSlot(${i})"`:''}>`
+      +`<div class="slot-time">${t}</div>`
+      +`<div class="slot-open">${full?'Full':`${open} left`}</div>`
+      +`<div class="slot-bar-track"><div class="slot-bar-fill" style="width:${pct}%;background:${barColor}"></div></div>`
+      +`</div>`;
+  });
+  g.innerHTML=h;
+}
+
+function pickSlot(i){
+  selSlot=i;
+  renderSlots();
+  document.getElementById('formSection').style.display='block';
+  document.getElementById('fName').focus();
+}
+
+async function confirmBooking(){
+  const name=document.getElementById('fName').value.trim();
+  const phone=document.getElementById('fPhone').value.trim();
+  const email=document.getElementById('fEmail').value.trim();
+  if(!name||!phone){showToast('Please enter your name and phone');return;}
+  if(selDay===null||selSlot===null){showToast('Please pick a day and time');return;}
+  if(cacheFull(calYear,calMonth,selDay,selSlot)){showToast('That slot just filled — pick another!');renderSlots();return;}
+  const btn=document.getElementById('bookBtn');
+  btn.disabled=true; btn.textContent='Booking...';
+  const ok=await addBooking(calYear,calMonth,selDay,selSlot,name,phone,email);
+  btn.disabled=false; btn.textContent='Reserve my spot';
+  if(!ok){showToast('Something went wrong — try again');return;}
+  document.getElementById('confirmDateLine').textContent=`${dateLabel(calYear,calMonth,selDay)} · ${TIME_SLOTS[selSlot]}`;
+  document.getElementById('confirmNameLine').textContent=`See you there, ${name.split(' ')[0]}.`;
+  document.getElementById('formSection').style.display='none';
+  document.getElementById('slotsSection').style.display='none';
+  document.getElementById('confirmedSection').style.display='block';
+  renderCal(calYear,calMonth,'calGrid','calTitle','pickDay');
+  showToast('Booking confirmed! 🎉');
+}
+
+function bookAnother(){
+  selSlot=null;
+  ['fName','fPhone','fEmail'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('confirmedSection').style.display='none';
+  document.getElementById('slotsSection').style.display='block';
+  document.getElementById('formSection').style.display='none';
+  renderSlots();
+}
+
+async function prevMonth(){
+  calMonth--; if(calMonth<0){calMonth=11;calYear--;}
+  selDay=null;selSlot=null;resetBook();
+  await fetchMonth(calYear,calMonth);
+  renderCal(calYear,calMonth,'calGrid','calTitle','pickDay');
+}
+async function nextMonth(){
+  calMonth++; if(calMonth>11){calMonth=0;calYear++;}
+  selDay=null;selSlot=null;resetBook();
+  await fetchMonth(calYear,calMonth);
+  renderCal(calYear,calMonth,'calGrid','calTitle','pickDay');
+}
+
+// ─── MY LESSONS ───────────────────────────────────────────────────────────────
+async function lookupBookings(){
+  const q=document.getElementById('lookupInput').value.trim().toLowerCase();
+  const el=document.getElementById('lookupResults');
+  if(q.length<2){el.innerHTML='';return;}
+  el.innerHTML='<div class="loading"><div class="spinner"></div>Searching...</div>';
+  const start=fmtDate(today.getFullYear(),today.getMonth(),today.getDate());
+  const {data,error}=await supabase.from('bookings').select('*').gte('date',start).order('date').order('slot_index');
+  if(error){el.innerHTML='<div class="no-items">Error loading. Try again.</div>';return;}
+  const results=(data||[]).filter(r=>r.name.toLowerCase().includes(q)||(r.phone||'').includes(q));
+  if(!results.length){el.innerHTML='<div class="no-items">No upcoming bookings found.<br>Double-check your name or phone.</div>';return;}
+  el.innerHTML=results.map(r=>{
+    const [y,m,d]=r.date.split('-').map(Number);
+    return `<div class="lesson-card">
+      <div class="lesson-left">
+        <div class="lesson-date">${dateLabel(y,m-1,d)}</div>
+        <div class="lesson-time">${TIME_SLOTS[r.slot_index]}</div>
+        <div class="lesson-time" style="color:#7ab8f5;margin-top:2px">${r.name}</div>
+      </div>
+      <span class="lesson-status">Confirmed</span>
+    </div>`;
+  }).join('');
+}
+
+// ─── MESSAGES ─────────────────────────────────────────────────────────────────
+async function loadMessages(){
+  const el=document.getElementById('messagesList');
+  el.innerHTML='<div class="loading"><div class="spinner"></div>Loading...</div>';
+  const msgs=await fetchMessages();
+  if(!msgs.length){el.innerHTML='<div class="no-items">No messages yet.<br>Thad will post updates here.</div>';return;}
+  const targetLabel={all:'Everyone',today:"Today's players",tomorrow:"Tomorrow's players",week:"This week's players"};
+  el.innerHTML=msgs.map(m=>{
+    const d=new Date(m.created_at);
+    const ds=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    const ts=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+    return `<div class="msg-card">
+      <div class="msg-meta">
+        <span class="msg-target">${targetLabel[m.target]||m.target}</span>
+        <span>${ds} · ${ts}</span>
+      </div>
+      <div class="msg-body">${m.body}</div>
+    </div>`;
+  }).join('');
+}
+
+// ─── ROSTER ───────────────────────────────────────────────────────────────────
+function viewDayRoster(y,m,d){
+  renderRoster(y,m,d,'adminRosterLabel','adminRosterBody');
+  document.getElementById('adminRosterSection').style.display='block';
+  // switch to admin if logged in, otherwise stay and show modal feel
+  if(isAdmin){
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(t=>t.classList.remove('active'));
+    document.getElementById('page-admin').classList.add('active');
+    document.querySelectorAll('.tab-btn')[3].classList.add('active');
+    document.getElementById('adminRosterSection').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+function renderRoster(y,m,d,labelId,bodyId){
+  document.getElementById(labelId).textContent=`${dayName(y,m,d)}, ${MONTHS[m]} ${d}`;
+  let total=0,h='';
+  TIME_SLOTS.forEach((t,i)=>{
+    const roster=cacheGet(y,m,d,i);
+    const open=MAX_SLOTS-roster.length,full=open===0;
+    total+=roster.length;
+    const chips=roster.length
+      ? roster.map(r=>`<span class="name-chip">${r.name}<span class="name-chip-phone">${r.phone?'· '+r.phone:''}</span></span>`).join('')
+      : `<span class="roster-empty">No sign-ups</span>`;
+    h+=`<div class="roster-slot${full?' rs-full':''}">
+      <div class="roster-header">
+        <span class="roster-time">${t}</span>
+        <span class="roster-badge${full?' full':''}">${full?'Full':`${open} open`}</span>
+      </div>
+      <div class="roster-names">${chips}</div>
+    </div>`;
+  });
+  h+=`<div class="roster-total"><span>Total players</span><strong>${total}</strong></div>`;
+  document.getElementById(bodyId).innerHTML=h;
+}
+
+// ─── ADMIN ────────────────────────────────────────────────────────────────────
+function doAdminLogin(){
+  const pw=document.getElementById('adminPass').value;
+  if(pw===ADMIN_PW){
+    isAdmin=true;
+    document.getElementById('adminLogin').style.display='none';
+    document.getElementById('adminDash').style.display='block';
+    document.getElementById('adminBadge').style.display='inline';
+    renderAdminDash();
+  } else {
+    showToast('Incorrect password');
+    document.getElementById('adminPass').value='';
+  }
+}
+function doAdminLogout(){
+  isAdmin=false;
+  document.getElementById('adminLogin').style.display='block';
+  document.getElementById('adminDash').style.display='none';
+  document.getElementById('adminBadge').style.display='none';
+  document.getElementById('adminPass').value='';
+}
+
+async function renderAdminDash(){
+  renderStats();
+  await fetchMonth(adminYear,adminMonth);
+  renderCal(adminYear,adminMonth,'calGridAdmin','calTitleAdmin','pickDayAdmin');
+  renderAllBookings();
+}
+
+async function renderStats(){
+  const all=await fetchAllUpcoming();
+  const todayStr=fmtDate(today.getFullYear(),today.getMonth(),today.getDate());
+  const t=new Date();
+  const weekEnd=new Date(t); weekEnd.setDate(t.getDate()+7);
+  let todayC=0,weekC=0;
+  all.forEach(r=>{
+    if(r.date===todayStr) todayC++;
+    if(new Date(r.date)<=weekEnd) weekC++;
+  });
+  document.getElementById('statsRow').innerHTML=
+    `<div class="stat"><div class="stat-n">${todayC}</div><div class="stat-l">TODAY</div></div>`
+    +`<div class="stat"><div class="stat-n">${weekC}</div><div class="stat-l">THIS WEEK</div></div>`
+    +`<div class="stat"><div class="stat-n">${all.length}</div><div class="stat-l">UPCOMING</div></div>`;
+}
+
+async function pickDayAdmin(d){
+  // fetch that month if needed
+  await fetchMonth(adminYear,adminMonth);
+  renderRoster(adminYear,adminMonth,d,'adminRosterLabel','adminRosterBody');
+  document.getElementById('adminRosterSection').style.display='block';
+  renderCal(adminYear,adminMonth,'calGridAdmin','calTitleAdmin','pickDayAdmin');
+}
+
+async function prevMonthAdmin(){
+  adminMonth--; if(adminMonth<0){adminMonth=11;adminYear--;}
+  await fetchMonth(adminYear,adminMonth);
+  renderCal(adminYear,adminMonth,'calGridAdmin','calTitleAdmin','pickDayAdmin');
+}
+async function nextMonthAdmin(){
+  adminMonth++; if(adminMonth>11){adminMonth=0;adminYear++;}
+  await fetchMonth(adminYear,adminMonth);
+  renderCal(adminYear,adminMonth,'calGridAdmin','calTitleAdmin','pickDayAdmin');
+}
+
+async function sendMessage(){
+  const target=document.getElementById('msgTarget').value;
+  const body=document.getElementById('msgBody').value.trim();
+  if(!body){showToast('Type a message first');return;}
+  const ok=await postMessage(target,body);
+  if(ok){document.getElementById('msgBody').value='';showToast('Message posted!');}
+  else showToast('Error posting message');
+}
+
+async function renderAllBookings(){
+  const all=await fetchAllUpcoming();
+  const el=document.getElementById('allBookingsList');
+  if(!all.length){el.innerHTML='<div class="no-items">No upcoming bookings.</div>';return;}
+  el.innerHTML=all.map(r=>{
+    const [y,m,d]=r.date.split('-').map(Number);
+    return `<div class="lesson-card">
+      <div class="lesson-left">
+        <div class="lesson-date" style="font-size:13px;color:rgba(255,255,255,0.5)">${dateLabel(y,m-1,d)} · ${TIME_SLOTS[r.slot_index]}</div>
+        <div class="lesson-time" style="color:#fff;font-weight:700;font-size:15px;margin-top:2px">${r.name}</div>
+        <div class="lesson-time">${r.phone||''}${r.email?' · '+r.email:''}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ─── TOAST ────────────────────────────────────────────────────────────────────
+let toastTimer;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ─── PWA INSTALL PROMPT ───────────────────────────────────────────────────────
+function checkInstallBanner(){
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone;
+  if(isIOS&&!isStandalone){
+    document.getElementById('installBanner').style.display='flex';
+  }
+}
+
+// ─── REAL-TIME SUBSCRIPTION ───────────────────────────────────────────────────
+function subscribeRealtime(){
+  supabase.channel('bookings-changes')
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'bookings'},payload=>{
+      const r=payload.new;
+      const [y,m,d]=r.date.split('-').map(Number);
+      const sk=slotKey(y,m-1,d,r.slot_index);
+      if(!cache[sk]) cache[sk]=[];
+      if(!cache[sk].find(x=>x.id===r.id)) cache[sk].push(r);
+      // re-render if on same month
+      if(y===calYear&&(m-1)===calMonth){
+        renderCal(calYear,calMonth,'calGrid','calTitle','pickDay');
+        if(selDay===d) renderSlots();
+      }
+      if(isAdmin&&y===adminYear&&(m-1)===adminMonth){
+        renderCal(adminYear,adminMonth,'calGridAdmin','calTitleAdmin','pickDayAdmin');
+      }
+    })
+    .subscribe();
+}
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+async function init(){
+  checkInstallBanner();
+  await fetchMonth(calYear,calMonth);
+  renderCal(calYear,calMonth,'calGrid','calTitle','pickDay');
+  subscribeRealtime();
+}
+
+init();
+</script>
+</body>
+</html>
